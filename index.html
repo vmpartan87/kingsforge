@@ -10,17 +10,20 @@
 <meta name="theme-color" content="#16110c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
 <title>Kingsforge</title>
+<script>try{if(navigator.standalone)document.documentElement.className+=" ios-sa";}catch(e){}</script>
 <meta name="claude:search" content="Kingsforge is a mobile chess game where you make the rules: board sizes 6 to 12, free piece setup, several kings, extra and fairy pieces. A computer opponent with 15 levels, and optional board battles where each piece captures with its own weapon. Dark walnut and gold look.">
 <style>
 :root{--bg:#16110c;--panel:#231b14;--panel2:#2d231a;--line:#45372a;--text:#f4ead9;--muted:#b4a08a;--gold:#d9a85b;--gold2:#f0c97f;--light:#efd6a9;--dark:#a2663a;--ok:#7fb069;--bad:#d9634f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 html,body{background:#0f0b08}
-body::before{content:'';position:fixed;left:0;top:0;width:100%;height:var(--appH,100%);z-index:-1;background:radial-gradient(120% 80% at 50% 0%,#2b2017 0%,#16110c 60%,#0f0b08 100%)}
+/* iOS 26 Home Screen app: viewport is one status bar short until the document is as tall as the screen (WebKit 301108) */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+html.ios-sa{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
+body::before{content:'';position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;background:radial-gradient(120% 80% at 50% 0%,#2b2017 0%,#16110c 60%,#0f0b08 100%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-.screen{position:fixed;left:0;top:0;width:100%;height:var(--appH,100%);display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{position:fixed;left:0;top:0;width:100%;height:100%;display:none;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .screen.on{display:flex}
 .serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 /* valikko */
@@ -118,7 +121,7 @@ input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px soli
 .sq.tgt.cap::after{left:3%;top:3%;width:94%;height:94%;background:transparent;border:.42em solid rgba(25,20,15,.38);box-sizing:border-box}
 .pc{position:absolute;inset:3%;z-index:2;pointer-events:none;will-change:transform}
 .pc svg{width:100%;height:100%;display:block}
-#fx{position:fixed;left:0;top:0;width:100%;height:var(--appH,100%);pointer-events:none;z-index:40;overflow:hidden}
+#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40;overflow:hidden}
 #fxc{position:absolute;left:0;top:0;z-index:5}
 .fxp{will-change:transform}.fxp svg{width:100%;height:100%;display:block}
 .act{position:absolute;will-change:transform}
@@ -177,7 +180,7 @@ input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px soli
 .moves span.cur{color:var(--gold2);background:#33271c}
 .status{text-align:center;font-size:13.5px;color:var(--gold2);min-height:18px;padding:0 10px;font-weight:600}
 /* modaalit */
-.modal{position:fixed;left:0;top:0;width:100%;height:var(--appH,100%);background:rgba(8,5,3,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(8,5,3,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .modal.on{display:flex}
 .mbox{background:linear-gradient(#33281e,#231b14);border:1px solid #5a4632;border-radius:18px;padding:20px;width:min(360px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7);max-height:85vh;overflow-y:auto}
 .mbox h2{margin:0 0 6px;font-size:26px;color:var(--gold2)}
@@ -224,7 +227,7 @@ input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px soli
   <button class="mbtn pri" id="btnContinue" style="display:none">Continue game<small id="contInfo"></small></button>
   <button class="mbtn" id="btnNew">New game<small>Choose variant, board, rules and level</small></button>
   <button class="mbtn" id="btnQuick">Quick game<small id="quickInfo">Classic chess</small></button>
-  <div class="foot">Version 0.9 · test build</div>
+  <div class="foot">Version 0.9.1 · test build</div>
 </section>
 
 <!-- SETUP -->
@@ -668,6 +671,7 @@ function createEngine(){
     get half(){return half;},get ep(){return ep;},get depth(){return stack.length;},
     royalActive:royalActive};
 }
+if(typeof module!=='undefined')module.exports=createEngine;
 
 </script>
 <script>
@@ -681,7 +685,7 @@ var LS={get:function(k,d){try{var v=localStorage.getItem('shakkiverstas.'+k);ret
 var LANG=LS.get('lang',null)||((navigator.language||'en').toLowerCase().indexOf('fi')===0?'fi':'en');
 var FI={
 'Chess, forged your way':'Shakki omilla säännöillä','Continue game':'Jatka peliä','New game':'Uusi peli','Choose variant, board, rules and level':'Valitse variantti, lauta, säännöt ja taso',
-'Quick game':'Pikapeli','Classic chess':'Perinteinen shakki','Version 0.9 · test build':'Versio 0.9 · testiversio',
+'Quick game':'Pikapeli','Classic chess':'Perinteinen shakki','Version 0.9.1 · test build':'Versio 0.9.1 · testiversio',
 'Variant':'Variantti','Board':'Lauta','Rules':'Säännöt','Opponent':'Vastustaja','Width':'Leveys','Height':'Korkeus',
 'Pick a piece and tap a square. Tap the same piece again to remove it.':'Valitse nappula ja napauta ruutua. Napauta samaa nappulaa uudelleen poistaaksesi sen.',
 'Standard setup':'Perusasetelma','Clear':'Tyhjennä','Copy White → Black':'Valkoisen puoli → mustalle','Copy Black → White':'Mustan puoli → valkoiselle','Kings only':'Vain kuninkaat',
@@ -761,8 +765,7 @@ function applyLang(){document.documentElement.lang=LANG;var w=document.createTre
   document.querySelectorAll('[aria-label]').forEach(function(e){if(e.__al==null)e.__al=e.getAttribute('aria-label');e.setAttribute('aria-label',T(e.__al));});
   document.querySelectorAll('.langs button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===LANG);});}
 var APPH=window.innerHeight;
-function setAppH(){var h=window.innerHeight,w=window.innerWidth;try{if(navigator.standalone){var full=w<h?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);if(full>h&&full-h<130)h=full;}}catch(e){}
-  APPH=h;document.documentElement.style.setProperty('--appH',h+'px');}
+function setAppH(){APPH=window.innerHeight;}
 setAppH();
 var askCb=null;
 function ask(title,text,ok,cb){$('askTitle').textContent=title;$('askText').textContent=text;$('askOk').textContent=ok;askCb=cb;$('mAsk').classList.add('on');}
@@ -1879,6 +1882,8 @@ $('btnQuick').addEventListener('click',function(){SND.click();startGame(clone(PR
 $('sndBtn').addEventListener('click',function(){soundOn=!soundOn;LS.set('sound',soundOn);sndIcon();if(soundOn)SND.move();});
 function onResize(){setAppH();if(BATTLE)endBattle();if($('game').classList.contains('on'))renderGame();if($('setup').classList.contains('on')&&curTab==='board')renderEditor();}
 window.addEventListener('resize',onResize);window.addEventListener('orientationchange',function(){setTimeout(onResize,120);setTimeout(onResize,500);});window.addEventListener('pageshow',function(){setTimeout(onResize,50);});
+(function(){var n=0,t=setInterval(function(){if(window.innerHeight!==APPH)onResize();if(++n>24)clearInterval(t);},250);})();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){if(window.innerHeight!==APPH)onResize();},200);});
 document.addEventListener('pointerdown',function(){ac();},{once:true});
 
 // logo
